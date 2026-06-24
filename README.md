@@ -159,14 +159,14 @@ All settings live in `src/config.py` and accept environment overrides:
 | `SAFETRACE_SIGLIP_DIR`       | `checkpoints/siglip-base-patch16-224`            | Embedding model dir              |
 | `SAFETRACE_YOLO_CKPT`        | `checkpoints/yolov9c-seg.pt`                     | Detector weights                 |
 | `SAFETRACE_MSAM_CKPT`        | `checkpoints/mobile_sam.pt`                      | MobileSAM weights                |
-| `SAFETRACE_VLM_DIR`          | `checkpoints/vlm_model`                          | Optional VLM dir                 |
+| `SAFETRACE_VLM_DIR`          | `checkpoints/vlm_model`                          | Optional VLM checkpoint dir      |
 | `STREAMLIT_SERVER_MAX_UPLOAD_SIZE` | `51200`                                    | Per-file upload limit in **MB** (default 50 GB) |
 | `STREAMLIT_SERVER_MAX_MESSAGE_SIZE`| `51200`                                    | Streamlit websocket message cap in **MB**       |
 
 ### Frontend controls
 
 The Streamlit sidebar exposes:
-- **Frame sampling FPS / Top-K / VLM toggle** — same semantics as the CLI flags.
+- **Frame sampling FPS / Top-K / VLM toggle / VLM checkpoint directory** — same semantics as the CLI flags plus a local VLM snapshot path for reasoning.
 - **Compute › Device** — switch between `cpu`, `cuda`, and `auto` at runtime.
   Changing the device transparently rebuilds the model cache. If `cuda` is
   selected on an image without GPU kernels for your card, the UI warns and

@@ -1,5 +1,6 @@
 # SafeTrace — GPU-enabled, offline-ready container
-FROM pytorch/pytorch:2.2.0-cuda12.1-cudnn8-runtime
+FROM python:3.10-slim
+RUN pip install torch==2.2.0 torchvision==0.17.0
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \

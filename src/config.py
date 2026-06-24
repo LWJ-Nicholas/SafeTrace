@@ -39,6 +39,10 @@ def _env_bool(key: str, default: bool) -> bool:
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
+def _default_vlm_dir() -> Path:
+    return Path(_env("SAFETRACE_VLM_DIR", str(PROJECT_ROOT / "checkpoints" / "vlm_model")))
+
+
 @dataclass
 class Settings:
     # ---- Paths ----
@@ -71,11 +75,7 @@ class Settings:
             _env("SAFETRACE_MSAM_CKPT", str(PROJECT_ROOT / "checkpoints" / "mobile_sam.pt"))
         )
     )
-    vlm_model_dir: Path = field(
-        default_factory=lambda: Path(
-            _env("SAFETRACE_VLM_DIR", str(PROJECT_ROOT / "checkpoints" / "vlm_model"))
-        )
-    )
+    vlm_checkpoint: Path = field(default_factory=_default_vlm_dir)
 
     # ---- Runtime ----
     device: str = field(default_factory=lambda: _env("SAFETRACE_DEVICE", "auto"))
@@ -101,6 +101,14 @@ class Settings:
     def ensure_dirs(self) -> None:
         for p in (self.data_dir, self.frames_dir, self.checkpoints_dir):
             p.mkdir(parents=True, exist_ok=True)
+
+    @property
+    def vlm_model_dir(self) -> Path:
+        return self.vlm_checkpoint
+
+    @vlm_model_dir.setter
+    def vlm_model_dir(self, value: str | Path) -> None:
+        self.vlm_checkpoint = Path(value)
 
     def apply_offline_env(self) -> None:
         """Force HuggingFace / transformers into offline mode."""

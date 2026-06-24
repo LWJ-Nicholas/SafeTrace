@@ -76,11 +76,13 @@ def _cuda_status() -> dict:
 # Cached pipeline (one instance per device choice)
 # --------------------------------------------------------------------------- #
 @st.cache_resource(show_spinner="Loading SafeTrace models …")
-def get_pipeline(device: str) -> SafeTracePipeline:
+def get_pipeline(device: str, vlm_checkpoint: str) -> SafeTracePipeline:
     # Propagate the chosen device to the global SETTINGS so every component
     # picks it up (ClipEmbedder, YoloDetector, MobileSAM, VLM).
     SETTINGS.device = device
     os.environ["SAFETRACE_DEVICE"] = device
+    SETTINGS.vlm_checkpoint = Path(vlm_checkpoint).expanduser()
+    os.environ["SAFETRACE_VLM_DIR"] = str(SETTINGS.vlm_checkpoint)
     return SafeTracePipeline()
 
 
@@ -95,6 +97,11 @@ with st.sidebar:
     top_k = st.slider("Top-K frames to analyze", 1, 20, int(SETTINGS.top_k))
     enable_vlm = st.toggle("Enable VLM explanations", value=SETTINGS.enable_vlm,
                            help="Requires a local VLM checkpoint in checkpoints/vlm_model/")
+    vlm_checkpoint = st.text_input(
+        "VLM checkpoint directory",
+        value=str(SETTINGS.vlm_checkpoint),
+        help="Local Hugging Face model snapshot used for VLM reasoning.",
+    ).strip()
 
     st.divider()
     st.subheader("Compute")
@@ -151,6 +158,9 @@ with st.sidebar:
     st.write(f"Embedding model: `{SETTINGS.siglip_model_dir.name}`")
     st.write(f"Detector: `{SETTINGS.yolo_checkpoint.name}`")
     st.write("MobileSAM:", "\u2705" if SETTINGS.mobile_sam_checkpoint.exists() else "\u26a0\ufe0f missing")
+    vlm_checkpoint_path = Path(vlm_checkpoint).expanduser() if vlm_checkpoint else SETTINGS.vlm_checkpoint
+    st.write("VLM checkpoint:", f"`{vlm_checkpoint_path}`")
+    st.write("VLM ready:", "\u2705" if vlm_checkpoint_path.exists() else "\u26a0\ufe0f missing")
 
 
 # --------------------------------------------------------------------------- #
@@ -206,8 +216,9 @@ if analyze:
         SETTINGS.enable_vlm = enable_vlm  # propagate UI toggle
         SETTINGS.frame_fps = float(fps)
         SETTINGS.top_k = int(top_k)
+        SETTINGS.vlm_checkpoint = Path(vlm_checkpoint).expanduser() if vlm_checkpoint else SETTINGS.vlm_checkpoint
 
-        pipeline = get_pipeline(resolved_device)
+        pipeline = get_pipeline(resolved_device, str(SETTINGS.vlm_checkpoint))
         pipeline.vlm.enabled = enable_vlm and pipeline.vlm._loaded
 
         with st.status("Running pipeline…", expanded=True) as status:

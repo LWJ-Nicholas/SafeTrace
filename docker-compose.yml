@@ -7,6 +7,7 @@ services:
     container_name: safetrace
     ports:
       - "8501:8501"
+    platform: linux/amd64
     environment:
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
